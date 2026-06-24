@@ -4,8 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>คีย์บอร์ดหรรษา - ทำเนียบคนเก่งอนุบาล</title>
+    <!-- Tailwind CSS for modern styling -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts for playful text -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&family=Prompt:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -15,306 +18,1405 @@
             font-family: 'Fredoka', 'Prompt', sans-serif;
             user-select: none;
             -webkit-user-select: none;
-            overflow: hidden;
         }
         
+        /* Floating animation for balloons */
         @keyframes floatUp {
-            0% { transform: translateY(110vh) scale(0.9); opacity: 0; }
-            10% { opacity: 1; transform: translateY(90vh) scale(1); }
-            90% { opacity: 1; }
-            100% { transform: translateY(-20vh) scale(0.9); opacity: 0; }
+            0% {
+                transform: translateY(110vh) scale(0.9);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+                transform: translateY(90vh) scale(1);
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-20vh) scale(0.9);
+                opacity: 0;
+            }
         }
-        .balloon-animation { animation: floatUp 8s linear forwards; position: absolute; }
 
+        .balloon-animation {
+            animation: floatUp 8s linear forwards;
+        }
+
+        /* Wiggle animation for cute items */
         @keyframes wiggle {
             0%, 100% { transform: rotate(-3deg); }
             50% { transform: rotate(3deg); }
         }
-        .wiggle { animation: wiggle 2s ease-in-out infinite; }
+        .wiggle {
+            animation: wiggle 2s ease-in-out infinite;
+        }
 
+        /* Pop animation for balloons when popped */
         @keyframes popOut {
             0% { transform: scale(1); opacity: 1; }
             50% { transform: scale(1.4); opacity: 0.8; }
             100% { transform: scale(0); opacity: 0; }
         }
-        .popped { animation: popOut 0.2s ease-out forwards !important; }
+        .popped {
+            animation: popOut 0.2s ease-out forwards !important;
+        }
 
+        /* Key pulse glow */
         @keyframes keyGlow {
             0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(234, 179, 8, 0.6); }
             50% { transform: scale(1.1); box-shadow: 0 0 25px rgba(234, 179, 8, 0.9); }
         }
         .active-key-glow {
             animation: keyGlow 0.8s infinite ease-in-out;
-            background-color: #facc15 !important; 
-            color: #1e3a8a !important; 
+            background-color: #facc15 !important; /* Tailwind Yellow-400 */
+            color: #1e3a8a !important; /* Tailwind Blue-900 */
         }
 
-        .screen { display: none; flex-direction: column; height: 100vh; }
-        .screen.active { display: flex; }
+        /* Paused animations when exit confirmation modal is active */
+        .paused-animations .balloon-animation {
+            animation-play-state: paused !important;
+        }
     </style>
 </head>
-<body class="bg-gradient-to-br from-indigo-100 via-purple-100 to-pink-100 min-h-screen">
+<body class="bg-gradient-to-br from-indigo-100 via-purple-100 to-pink-100 min-h-screen flex flex-col justify-between overflow-hidden relative">
 
-    <div id="profile-screen" class="screen active justify-center items-center px-4">
-        <div class="mb-6 text-center">
-            <h1 class="text-4xl md:text-5xl font-extrabold text-indigo-600 tracking-wider">⌨️ คีย์บอร์ดหรรษา</h1>
-            <p class="text-sm md:text-base text-gray-700 mt-2">กรอกชื่อเล่นและเลือกสัตว์ผู้พิทักษ์ประจำตัวเลยลูก! ✨</p>
+    <!-- Top Floating Toolbar (Contains Fullscreen & Sound Controllers - Hidden in active gameplay to prevent overlap) -->
+    <div id="top-global-toolbar" class="absolute top-4 right-4 z-50 flex gap-2 items-center">
+        <!-- SFX Control Button -->
+        <button onclick="toggleSFX()" id="sfx-toggle-btn" class="flex items-center justify-center bg-white/80 hover:bg-white backdrop-blur-md w-11 h-11 rounded-2xl text-slate-700 shadow-md hover:shadow-lg active:scale-95 transition-all border border-slate-200" title="เปิด/ปิด เสียงเอฟเฟกต์">
+            <i class="fa-solid fa-volume-high text-lg text-emerald-600"></i>
+        </button>
+        <!-- BGM Control Button -->
+        <button onclick="toggleBGM()" id="bgm-toggle-btn" class="flex items-center justify-center bg-white/80 hover:bg-white backdrop-blur-md w-11 h-11 rounded-2xl text-slate-700 shadow-md hover:shadow-lg active:scale-95 transition-all border border-slate-200" title="เปิด/ปิด เพลงประกอบ">
+            <i class="fa-solid fa-music text-lg text-indigo-600"></i>
+        </button>
+        <!-- Fullscreen Button -->
+        <button onclick="toggleFullscreen()" class="fs-btn flex items-center gap-2 bg-white/80 hover:bg-white backdrop-blur-md px-4 py-2.5 rounded-2xl text-slate-700 font-bold shadow-md hover:shadow-lg active:scale-95 transition-all text-sm border border-slate-200">
+            <i class="fa-solid fa-expand mr-1"></i> เต็มหน้าจอ
+        </button>
+    </div>
+
+    <!-- 1. PROFILE SETUP SCREEN -->
+    <div id="profile-screen" class="flex-1 flex flex-col justify-center items-center px-4 max-w-2xl mx-auto text-center z-10">
+        <div class="mb-6">
+            <h1 class="text-4xl md:text-6xl font-extrabold text-indigo-600 tracking-wider">⌨️ คีย์บอร์ดหรรษา</h1>
+            <p class="text-lg text-gray-700 mt-2">พิมพ์ชื่อเล่นและเลือกสัตว์ผู้พิทักษ์ก่อนเข้าเล่นนะลูก! ✨</p>
         </div>
-        <div class="bg-white/80 backdrop-blur-md p-6 rounded-3xl shadow-xl border-4 border-white w-full max-w-md">
-            <div class="mb-4">
-                <label class="block text-slate-700 font-bold text-base mb-2">🎈 ชื่อเล่นของหนู (สูงสุด 10 ตัวอักษร):</label>
-                <input type="text" id="player-name-input" maxlength="10" placeholder="พิมพ์ชื่อเล่นตรงนี้..." class="w-full px-4 py-2.5 rounded-2xl border-2 border-indigo-200 text-lg font-bold text-indigo-700 text-center">
-            </div>
-            
-            <div class="mb-6">
-                <label class="block text-slate-700 font-bold text-base mb-2">🦊 เลือกสัตว์ผู้พิทักษ์ (Avatar):</label>
-                <div class="grid grid-cols-4 gap-3" id="avatar-grid">
-                    </div>
+
+        <div class="bg-white/80 backdrop-blur-md p-6 md:p-8 rounded-3xl shadow-xl border-4 border-white w-full max-w-md">
+            <!-- Name Input -->
+            <div class="mb-6 text-left">
+                <label class="block text-slate-700 font-bold text-lg mb-2">🎈 ชื่อเล่นของหนู:</label>
+                <input type="text" id="player-name-input" maxlength="10" placeholder="พิมพ์ชื่อตรงนี้เลย..." class="w-full px-5 py-3 rounded-2xl border-2 border-indigo-200 focus:outline-none focus:border-indigo-500 text-lg font-bold text-indigo-700 placeholder-slate-400 shadow-inner text-center">
             </div>
 
-            <button onclick="saveProfileAndContinue()" class="w-full bg-gradient-to-r from-emerald-400 to-green-500 text-white font-extrabold text-lg py-3.5 rounded-2xl shadow-lg border-b-4 border-green-700 active:scale-95 transition-all">
+            <!-- Avatar Selection -->
+            <div class="text-left mb-6">
+                <label class="block text-slate-700 font-bold text-lg mb-2">🦁 เลือกรูปที่หนูชอบ:</label>
+                <div class="grid grid-cols-4 gap-3 max-h-48 overflow-y-auto p-1 bg-indigo-50 rounded-2xl border-2 border-indigo-100" id="avatar-grid">
+                    <!-- Dynamic avatars filled by JS -->
+                </div>
+            </div>
+
+            <!-- Start Button -->
+            <button onclick="saveProfileAndContinue()" class="w-full bg-gradient-to-r from-emerald-400 to-green-500 hover:from-emerald-500 hover:to-green-600 text-white font-extrabold text-xl py-4 rounded-2xl shadow-lg hover:shadow-xl active:scale-95 transition-all border-b-4 border-green-700">
                 🚀 เข้าสู่ดินแดนหรรษา
             </button>
         </div>
     </div>
 
-    <div id="main-menu" class="screen justify-center items-center px-4">
-        <div class="mb-4 mt-6 text-center">
-            <div class="inline-flex justify-center items-center gap-3 bg-white/90 border-2 border-white px-5 py-2 rounded-full shadow-md mb-4">
+    <!-- 2. MAIN MENU SCREEN -->
+    <div id="main-menu" class="hidden flex-1 flex flex-col justify-center items-center px-4 max-w-4xl mx-auto text-center z-10">
+        <!-- Brand Header with User Profile Badge -->
+        <div class="mb-4 mt-6 flex flex-col items-center">
+            <div class="flex flex-wrap justify-center items-center gap-3 bg-white/90 border-2 border-white px-5 py-2 rounded-full shadow-md mb-4">
                 <span id="menu-user-avatar" class="text-3xl">🦁</span>
                 <div class="text-left">
-                    <p class="text-[10px] text-slate-400 font-bold uppercase leading-none">ผู้เข้าเล่นประจำตัว</p>
+                    <p class="text-[10px] text-slate-400 font-bold uppercase leading-none">ผู้เล่นปัจจุบัน</p>
                     <p id="menu-user-name" class="text-base font-bold text-indigo-800 leading-tight">น้องใจดี</p>
                 </div>
-            </div>
-            <h1 class="text-4xl md:text-5xl font-extrabold text-indigo-600 drop-shadow-md mb-4">⌨️ ดินแดนเลือกด่าน</h1>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-2xl mb-4">
-            <button onclick="startGame('balloon')" class="bg-gradient-to-r from-cyan-400 to-teal-400 p-5 rounded-3xl shadow-xl text-white hover:scale-105 transition-all text-left border-4 border-white">
-                <h3 class="text-xl font-bold mb-1">🎈 โหมดจิ้มลูกโป่ง</h3>
-                <p class="text-xs opacity-90">พิมพ์ตัวอักษรให้ทันลูกโป่งลอยขึ้นฟ้า!</p>
-            </button>
-            <button onclick="startGame('words')" class="bg-gradient-to-r from-pink-400 to-rose-400 p-5 rounded-3xl shadow-xl text-white hover:scale-105 transition-all text-left border-4 border-white">
-                <h3 class="text-xl font-bold mb-1">🐱 สวนสัตว์คำศัพท์</h3>
-                <p class="text-xs opacity-90">ฝึกสะกดคำศัพท์ภาษาอังกฤษสั้นๆ</p>
-            </button>
-        </div>
-        
-        <button onclick="showLeaderboardScreen()" class="w-full max-w-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-white font-bold py-3.5 rounded-2xl shadow-md border-b-4 border-orange-700 text-lg flex items-center justify-center gap-2 active:scale-95 transition-all">
-            <i class="fa-solid fa-trophy text-xl"></i> 🏆 ตรวจสอบทำเนียบคนเก่งทั้งหมด
-        </button>
-    </div>
-
-    <div id="game-screen" class="screen justify-between p-4 relative overflow-hidden">
-        <div class="flex flex-wrap gap-3 justify-between items-center bg-white/70 backdrop-blur-md px-4 py-2 rounded-2xl shadow-md z-20">
-            <button onclick="confirmExitAndSave()" class="bg-rose-500 text-white px-4 py-2 rounded-xl font-bold text-sm shadow hover:bg-rose-600 active:scale-95 transition-all flex items-center gap-1">
-                <i class="fa-solid fa-floppy-disk"></i> กลับเมนู & เซฟคะแนน
-            </button>
-            <div id="game-mode-title" class="font-bold text-indigo-700 text-center flex-1 text-sm md:text-base">เกมส์กำลังเริ่ม...</div>
-            <div class="flex items-center gap-2">
-                <div id="timerContainer" class="hidden bg-slate-100/50 border border-slate-200 px-2 py-1 rounded-xl text-slate-500 font-bold text-xs">
-                    <i class="fa-regular fa-clock"></i> <span id="timerDisplay">00:00</span>
+                <div class="h-6 w-px bg-slate-200 mx-1"></div>
+                <div class="text-left">
+                    <p class="text-[10px] text-slate-400 font-bold uppercase leading-none">คะแนนสะสมทั้งหมด</p>
+                    <p id="menu-user-score" class="text-base font-bold text-amber-500 leading-tight">🏆 0</p>
                 </div>
-                <div class="bg-indigo-50 px-3 py-1 rounded-xl font-bold text-indigo-800 text-xs md:text-sm border border-indigo-200">
-                    🏆 คะแนนรอบนี้: <span id="score-display" class="text-indigo-600 font-black">0</span>
-                </div>
+                <button onclick="resetProfile()" class="text-xs text-rose-500 hover:text-rose-600 font-bold ml-2 underline">เปลี่ยนคนเล่น</button>
             </div>
-        </div>
-
-        <div class="flex-1 w-full flex flex-col items-center justify-center relative my-4">
-            <div id="balloon-container" class="absolute inset-0 w-full h-full overflow-hidden hidden"></div>
             
-            <div id="word-container" class="hidden flex flex-col items-center justify-center bg-white/80 p-6 md:p-8 rounded-3xl shadow-xl border-4 border-indigo-200 z-10 w-full max-w-xl select-none">
-                <div id="word-emoji" class="text-7xl md:text-8xl mb-2 wiggle">🐱</div>
-                <span id="thai-translation" class="bg-pink-100 text-pink-600 font-bold px-4 py-1 rounded-full text-xs md:text-sm mb-3">แมว</span>
-                <div id="word-letters" class="flex gap-3 text-4xl md:text-5xl font-extrabold text-slate-400"></div>
-            </div>
+            <h1 class="text-5xl md:text-7xl font-extrabold text-indigo-600 drop-shadow-md tracking-wider flex justify-center items-center gap-3">
+                ⌨️ คีย์บอร์ดหรรษา
+            </h1>
+            <p class="text-base md:text-xl text-gray-700 mt-2 font-medium">เลือกด่านเกมเพื่อเริ่มฝึกซ้อมกันเลยนะครับ! 🎈🐱</p>
         </div>
 
-        <div class="w-full max-w-4xl mx-auto z-10">
-            <div class="mb-2 mx-auto bg-yellow-300 shadow-md rounded-xl py-1.5 px-5 flex items-center justify-center gap-2 w-fit">
-                <span class="text-xs font-bold text-amber-900">กดปุ่มนี้เลย! 👉</span>
-                <span id="target-prompter" class="text-2xl md:text-3xl font-extrabold text-blue-900 bg-white px-3 py-0.5 rounded-lg shadow-inner">A</span>
-            </div>
-            <div class="bg-indigo-950 p-3 rounded-2xl shadow-xl" id="keyboard-container"></div>
+        <!-- Mode Select Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-2xl mb-6">
+            <!-- Mode 1: Balloon Pop -->
+            <button onclick="startGame('balloon')" class="group bg-gradient-to-r from-cyan-400 to-teal-400 p-6 rounded-3xl shadow-xl text-white hover:scale-105 active:scale-95 transition-all duration-300 text-left relative overflow-hidden border-4 border-white">
+                <div class="absolute right-2 bottom-2 text-7xl opacity-30 group-hover:scale-125 transition-transform duration-300">🎈</div>
+                <h3 class="text-2xl font-bold mb-2 flex items-center gap-2">
+                    <span>🎈</span> โหมดจิ้มลูกโป่ง
+                </h3>
+                <p class="text-sm opacity-90">ฝึกมองและจิ้มทีละตัวอักษร A-Z ลูกโป่งลอยขึ้นฟ้า พิมพ์ให้ทันนะ!</p>
+                <div class="mt-4 bg-white/20 inline-block px-3 py-1 rounded-full text-xs font-semibold">ระดับ: ง่ายมาก ⭐</div>
+            </button>
+
+            <!-- Mode 2: Word Feed -->
+            <button onclick="startGame('words')" class="group bg-gradient-to-r from-pink-400 to-rose-400 p-6 rounded-3xl shadow-xl text-white hover:scale-105 active:scale-95 transition-all duration-300 text-left relative overflow-hidden border-4 border-white">
+                <div class="absolute right-2 bottom-2 text-7xl opacity-30 group-hover:scale-125 transition-transform duration-300">🐱</div>
+                <h3 class="text-2xl font-bold mb-2 flex items-center gap-2">
+                    <span>🐱</span> สวนสัตว์คำศัพท์
+                </h3>
+                <p class="text-sm opacity-90">ฝึกสะกดคำศัพท์สั้นๆ 3 ตัวอักษร พร้อมรูปสัตว์และผลไม้แสนน่ารัก!</p>
+                <div class="mt-4 bg-white/20 inline-block px-3 py-1 rounded-full text-xs font-semibold">ระดับ: ท้าทาย ⭐⭐</div>
+            </button>
         </div>
-    </div>
 
-    <div id="leaderboard-screen" class="screen justify-between p-4 overflow-y-auto">
-        <div class="w-full max-w-3xl mx-auto my-auto bg-white/90 backdrop-blur-md rounded-3xl p-6 shadow-2xl border-4 border-indigo-200">
-            <div class="text-center mb-6">
-                <h2 class="text-3xl font-black text-indigo-700 tracking-wide">🏆 หอเกียรติยศคนเก่งอนุบาล</h2>
-                <p class="text-xs text-slate-500 mt-1">รายชื่อน้องๆ ที่ทำคะแนนสะสมได้สูงสุดในระบบ</p>
-            </div>
-
-            <div class="flex justify-center items-end gap-2 md:gap-4 h-48 border-b-4 border-slate-300 pb-1 mb-6 mt-4">
-                <div class="flex flex-col items-center w-24 md:w-32">
-                    <div id="podium-2-avatar" class="text-3xl md:text-4xl wiggle">🥈</div>
-                    <div id="podium-2-name" class="text-xs font-bold text-slate-700 mt-1 truncate max-w-full">ไม่มีข้อมูล</div>
-                    <div id="podium-2-score" class="text-[10px] text-slate-400 font-bold">0 แต้ม</div>
-                    <div class="w-full bg-slate-300 h-16 rounded-t-xl shadow-md flex items-center justify-center border-t-4 border-slate-200 mt-2">
-                        <span class="text-xl md:text-2xl font-black text-slate-500">2</span>
-                    </div>
-                </div>
-                <div class="flex flex-col items-center w-24 md:w-32">
-                    <div id="podium-1-avatar" class="text-4xl md:text-5xl wiggle">🥇</div>
-                    <div id="podium-1-name" class="text-sm font-black text-indigo-900 mt-1 truncate max-w-full">ไม่มีข้อมูล</div>
-                    <div id="podium-1-score" class="text-xs text-amber-600 font-black">0 แต้ม</div>
-                    <div class="w-full bg-gradient-to-t from-yellow-400 to-amber-300 h-28 rounded-t-xl shadow-lg flex items-center justify-center border-t-4 border-yellow-200 mt-2">
-                        <span class="text-2xl md:text-3xl font-black text-amber-700">1</span>
-                    </div>
-                </div>
-                <div class="flex flex-col items-center w-24 md:w-32">
-                    <div id="podium-3-avatar" class="text-3xl md:text-4xl wiggle">🥉</div>
-                    <div id="podium-3-name" class="text-xs font-bold text-slate-700 mt-1 truncate max-w-full">ไม่มีข้อมูล</div>
-                    <div id="podium-3-score" class="text-[10px] text-slate-400 font-bold">0 แต้ม</div>
-                    <div class="w-full bg-orange-200 h-12 rounded-t-xl shadow-md flex items-center justify-center border-t-4 border-orange-100 mt-2">
-                        <span class="text-xl md:text-2xl font-black text-orange-600">3</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="max-h-44 overflow-y-auto border border-slate-100 rounded-xl p-2 bg-slate-50/50 mb-4" id="leaderboard-list"></div>
-
-            <button onclick="showScreen('main-menu')" class="w-full bg-slate-600 text-white font-bold py-3 rounded-xl shadow hover:bg-slate-700 transition-all">
-                กลับหน้าหลัก
+        <!-- Hall of Fame Shortcut Button -->
+        <div class="w-full max-w-2xl mb-6">
+            <button onclick="openLeaderboardScreen()" class="w-full bg-gradient-to-r from-amber-400 to-yellow-500 hover:from-amber-500 hover:to-yellow-600 text-slate-800 font-extrabold text-lg py-3.5 px-6 rounded-2xl shadow-md active:scale-95 transition-all flex items-center justify-center gap-2 border-2 border-white">
+                🏆 สรุปคะแนน & หอเกียรติยศคนเก่งทั้งหมด <i class="fa-solid fa-chevron-right"></i>
             </button>
         </div>
     </div>
 
-    <div id="victory-modal" class="hidden fixed inset-0 bg-slate-900/60 flex justify-center items-center z-50 p-4">
-        <div class="bg-white rounded-3xl p-6 text-center border-4 border-yellow-300 max-w-sm w-full shadow-2xl">
-            <div class="text-6xl mb-3 wiggle">🎉</div>
-            <h2 class="text-2xl font-extrabold text-indigo-700 mb-1">จบด่านแล้วเก่งมาก!</h2>
-            <div class="bg-indigo-50 rounded-xl p-4 mb-4 border border-indigo-100">
-                <p class="text-sm text-indigo-800 font-bold">รอบนี้ทำได้: <span id="final-score" class="text-lg font-black text-indigo-600">0</span> คะแนน</p>
-                <div id="final-stars" class="text-xl mt-1 text-amber-400">⭐⭐⭐</div>
-            </div>
-            <button onclick="exitAndSaveGameFinished()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl shadow-md border-b-4 border-emerald-700 transition-all">
-                💾 เซฟคะแนนสะสม & กลับเมนู
+    <!-- 3. DETAILED LEADERBOARD SCREEN -->
+    <div id="leaderboard-screen" class="hidden flex-1 flex flex-col p-4 max-w-4xl mx-auto w-full z-10 overflow-y-auto">
+        <!-- Top Navigation -->
+        <div class="flex justify-between items-center bg-white/80 backdrop-blur-md p-4 rounded-2xl shadow-md border border-white mb-6">
+            <button onclick="closeLeaderboardScreen()" class="flex items-center gap-2 bg-slate-200 hover:bg-slate-300 px-4 py-2 rounded-xl text-slate-700 font-bold transition-all text-sm">
+                <i class="fa-solid fa-arrow-left"></i> กลับไปหน้าแรก
+            </button>
+            <h2 class="text-xl md:text-2xl font-extrabold text-indigo-700 flex items-center gap-2">
+                🏆 ทำเนียบคนเก่งคีย์บอร์ดหรรษา
+            </h2>
+            <!-- Parent Safe Reset score button -->
+            <button onclick="triggerParentResetGate()" class="flex items-center gap-1.5 bg-rose-150 hover:bg-rose-200 border border-rose-300 px-3 py-1.5 rounded-xl text-rose-600 font-bold transition-all text-xs">
+                <i class="fa-solid fa-trash-can"></i> ล้างคะแนนทั้งหมด
             </button>
         </div>
+
+        <!-- 3D-Like Podiums for Top 3 Players -->
+        <div class="grid grid-cols-3 gap-3 md:gap-6 items-end justify-center mb-8 bg-white/60 p-4 md:p-6 rounded-3xl border border-white/60 shadow-inner">
+            <!-- 2nd Place -->
+            <div class="flex flex-col items-center">
+                <div id="podium-2-avatar" class="text-4xl md:text-6xl mb-2 wiggle select-none">🥈</div>
+                <div id="podium-2-name" class="font-bold text-slate-700 text-xs md:text-base text-center truncate max-w-full">ไม่มี</div>
+                <div id="podium-2-score" class="text-[10px] md:text-sm text-slate-500 font-bold mb-2">0 คะแนน</div>
+                <div class="w-full bg-slate-300 h-24 md:h-28 rounded-t-2xl flex flex-col items-center justify-center shadow-lg border-t-4 border-slate-400">
+                    <span class="text-xl md:text-3xl font-black text-slate-600">🥈</span>
+                    <span class="text-[9px] md:text-xs font-bold text-slate-500 uppercase tracking-wider">อันดับ 2</span>
+                </div>
+            </div>
+
+            <!-- 1st Place (Center and Tallest) -->
+            <div class="flex flex-col items-center">
+                <div class="relative">
+                    <div id="podium-1-avatar" class="text-5xl md:text-8xl mb-2 wiggle select-none">👑🥇</div>
+                </div>
+                <div id="podium-1-name" class="font-black text-indigo-900 text-sm md:text-xl text-center truncate max-w-full">ไม่มี</div>
+                <div id="podium-1-score" class="text-xs md:text-base text-amber-600 font-black mb-2">0 คะแนน</div>
+                <div class="w-full bg-gradient-to-b from-amber-300 to-yellow-400 h-32 md:h-40 rounded-t-2xl flex flex-col items-center justify-center shadow-xl border-t-4 border-yellow-200">
+                    <span class="text-2xl md:text-4xl font-black text-amber-800">🥇</span>
+                    <span class="text-[10px] md:text-sm font-black text-amber-900 uppercase tracking-wider animate-pulse">ชนะเลิศ</span>
+                </div>
+            </div>
+
+            <!-- 3rd Place -->
+            <div class="flex flex-col items-center">
+                <div id="podium-3-avatar" class="text-4xl md:text-5xl mb-2 wiggle select-none">🥉</div>
+                <div id="podium-3-name" class="font-bold text-amber-800 text-xs md:text-base text-center truncate max-w-full">ไม่มี</div>
+                <div id="podium-3-score" class="text-[10px] md:text-sm text-amber-700 font-bold mb-2">0 คะแนน</div>
+                <div class="w-full bg-orange-200 h-16 md:h-20 rounded-t-2xl flex flex-col items-center justify-center shadow-lg border-t-4 border-orange-300">
+                    <span class="text-lg md:text-2xl font-black text-orange-600">🥉</span>
+                    <span class="text-[9px] md:text-xs font-bold text-orange-500 uppercase tracking-wider">อันดับ 3</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scoreboard Table-List of all players -->
+        <div class="bg-white/80 backdrop-blur-md rounded-3xl p-4 md:p-6 shadow-xl border-4 border-white flex-1 overflow-y-auto max-h-[300px]">
+            <h3 class="font-bold text-slate-700 mb-4 flex items-center gap-2 text-sm md:text-base">
+                <i class="fa-solid fa-list-ol text-indigo-500"></i> ทำเนียบรายชื่อเพื่อนๆ ทุกคน
+            </h3>
+            
+            <div id="leaderboard-full-list" class="flex flex-col gap-3">
+                <!-- Dynamically populated list -->
+            </div>
+        </div>
     </div>
+
+    <!-- 4. ACTIVE GAMEPLAY SCREEN -->
+    <div id="game-screen" class="hidden flex-1 flex flex-col justify-between p-4 relative overflow-hidden">
+        
+        <!-- Game Play HUD (Top Bar - Redesigned to integrate SFX/BGM controls safely inside the flexbox layout to prevent image_662326.png overlap) -->
+        <div class="flex flex-wrap gap-3 justify-between items-center bg-white/70 backdrop-blur-md px-4 py-2 rounded-2xl shadow-md border border-white z-20">
+            <div class="flex items-center gap-2">
+                <button onclick="confirmExit()" class="flex items-center gap-2 bg-slate-200 hover:bg-slate-300 px-3 py-2 rounded-xl text-slate-700 font-bold transition-all text-sm">
+                    <i class="fa-solid fa-arrow-left"></i> กลับเมนู
+                </button>
+                
+                <!-- Integrated SFX Control Button for Game HUD (Prevents overlap) -->
+                <button onclick="toggleSFX()" id="hud-sfx-toggle-btn" class="flex items-center justify-center bg-white hover:bg-slate-100 w-9 h-9 rounded-xl text-slate-700 shadow-sm active:scale-95 transition-all border border-slate-200" title="เปิด/ปิด เสียงเอฟเฟกต์">
+                    <i class="fa-solid fa-volume-high text-sm text-emerald-600"></i>
+                </button>
+                <!-- Integrated BGM Control Button for Game HUD (Prevents overlap) -->
+                <button onclick="toggleBGM()" id="hud-bgm-toggle-btn" class="flex items-center justify-center bg-white hover:bg-slate-100 w-9 h-9 rounded-xl text-slate-700 shadow-sm active:scale-95 transition-all border border-slate-200" title="เปิด/ปิด เพลงประกอบ">
+                    <i class="fa-solid fa-music text-sm text-indigo-600"></i>
+                </button>
+            </div>
+
+            <!-- Game Title Label -->
+            <div id="game-mode-title" class="text-xs md:text-base font-bold text-indigo-700 text-center flex-1">🎈 จิ้มลูกโป่งอักษรหรรษา</div>
+
+            <!-- Dashboard Stats (Pushed cleanly within flex grid flow) -->
+            <div class="flex items-center gap-2.5">
+                <div class="flex items-center gap-1 bg-indigo-50 border border-indigo-100 px-2.5 py-1 rounded-xl text-xs font-bold text-indigo-800">
+                    <span id="hud-user-avatar">🦁</span>
+                    <span id="hud-user-name" class="max-w-[70px] truncate">ใจดี</span>
+                </div>
+                <!-- Score Counter -->
+                <div class="bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-xl flex items-center gap-1.5 font-bold text-indigo-800 text-xs">
+                    <span>🏆 คะแนนรอบนี้:</span>
+                    <span id="score-display" class="text-sm text-indigo-600 font-black">0</span>
+                </div>
+                <!-- Stars Collected -->
+                <div class="bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-xl flex items-center gap-0.5 font-bold text-amber-700 text-xs">
+                    <span id="stars-display">⭐ ⭐ ⭐</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Main Play Area (No absolute prompter here to prevent collision bugs!) -->
+        <div class="flex-1 w-full max-w-5xl mx-auto flex flex-col items-center justify-center relative my-4">
+            
+            <!-- BALLOON MODE CONTAINER -->
+            <div id="balloon-container" class="absolute inset-0 w-full h-full overflow-hidden hidden">
+                <!-- Dynamic balloons are created and appended here -->
+            </div>
+
+            <!-- WORD GAME CONTAINER -->
+            <div id="word-container" class="hidden flex flex-col items-center justify-center w-full max-w-xl bg-white/80 backdrop-blur-md p-6 md:p-8 rounded-3xl shadow-xl border-4 border-dashed border-indigo-200 z-10 select-none">
+                <div id="word-emoji" class="text-7xl md:text-9xl mb-2 wiggle select-none">🐱</div>
+                <div class="text-center">
+                    <span id="thai-translation" class="bg-pink-100 text-pink-600 font-bold px-4 py-1 rounded-full text-xs md:text-sm mb-3 inline-block">แมว</span>
+                    <div id="word-letters" class="flex justify-center gap-3 text-4xl md:text-6xl font-extrabold tracking-widest text-slate-400 mt-2">
+                        <!-- Dynamic word letters blocks -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Keyboards layout matching QWERTY with custom styling and integrated Visual Prompter -->
+        <div class="w-full max-w-4xl mx-auto z-10 px-2 select-none">
+            
+            <!-- Visual Prompter (Repositioned here statically above keyboard to NEVER overlap word card CUP) -->
+            <div class="mb-3 mx-auto bg-yellow-300 border-4 border-white shadow-xl rounded-2xl py-2 px-6 flex items-center justify-center gap-3 w-fit select-none animate-bounce transition-opacity duration-300">
+                <span class="text-xs md:text-sm font-bold text-amber-900">กดปุ่มนี้เลยลูก! 👉</span>
+                <span id="target-prompter" class="text-3xl md:text-4xl font-extrabold text-blue-900 bg-white px-4 py-1 rounded-xl shadow-inner uppercase">A</span>
+            </div>
+
+            <div class="bg-indigo-950/90 p-3 md:p-4 rounded-3xl shadow-2xl border-4 border-indigo-800">
+                <div class="text-center text-yellow-300 text-xs font-semibold mb-2 flex justify-center items-center gap-1">
+                    <i class="fa-solid fa-keyboard"></i> พิมพ์ตามปุ่มที่มีสีเหลืองเรืองแสงกระพริบเพื่อลุยต่อเลย!
+                </div>
+                
+                <div class="flex flex-col gap-1.5 md:gap-2">
+                    <!-- Row 1 -->
+                    <div class="flex justify-center gap-1 md:gap-1.5">
+                        <button data-key="Q" class="kb-key bg-sky-500 hover:bg-sky-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">Q</button>
+                        <button data-key="W" class="kb-key bg-sky-500 hover:bg-sky-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">W</button>
+                        <button data-key="E" class="kb-key bg-sky-500 hover:bg-sky-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">E</button>
+                        <button data-key="R" class="kb-key bg-sky-500 hover:bg-sky-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">R</button>
+                        <button data-key="T" class="kb-key bg-sky-500 hover:bg-sky-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">T</button>
+                        <button data-key="Y" class="kb-key bg-sky-500 hover:bg-sky-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">Y</button>
+                        <button data-key="U" class="kb-key bg-sky-500 hover:bg-sky-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">U</button>
+                        <button data-key="I" class="kb-key bg-sky-500 hover:bg-sky-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">I</button>
+                        <button data-key="O" class="kb-key bg-sky-500 hover:bg-sky-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">O</button>
+                        <button data-key="P" class="kb-key bg-sky-500 hover:bg-sky-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">P</button>
+                    </div>
+                    <!-- Row 2 -->
+                    <div class="flex justify-center gap-1 md:gap-1.5 ml-2 md:ml-4">
+                        <button data-key="A" class="kb-key bg-teal-500 hover:bg-teal-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">A</button>
+                        <button data-key="S" class="kb-key bg-teal-500 hover:bg-teal-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">S</button>
+                        <button data-key="D" class="kb-key bg-teal-500 hover:bg-teal-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">D</button>
+                        <button data-key="F" class="kb-key bg-teal-500 hover:bg-teal-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">F</button>
+                        <button data-key="G" class="kb-key bg-teal-500 hover:bg-teal-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">G</button>
+                        <button data-key="H" class="kb-key bg-teal-500 hover:bg-teal-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">H</button>
+                        <button data-key="J" class="kb-key bg-teal-500 hover:bg-teal-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">J</button>
+                        <button data-key="K" class="kb-key bg-teal-500 hover:bg-teal-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">K</button>
+                        <button data-key="L" class="kb-key bg-teal-500 hover:bg-teal-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">L</button>
+                    </div>
+                    <!-- Row 3 -->
+                    <div class="flex justify-center gap-1 md:gap-1.5 ml-4 md:ml-8">
+                        <button data-key="Z" class="kb-key bg-rose-500 hover:bg-rose-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">Z</button>
+                        <button data-key="X" class="kb-key bg-rose-500 hover:bg-rose-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">X</button>
+                        <button data-key="C" class="kb-key bg-rose-500 hover:bg-rose-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">C</button>
+                        <button data-key="V" class="kb-key bg-rose-500 hover:bg-rose-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">V</button>
+                        <button data-key="B" class="kb-key bg-rose-500 hover:bg-rose-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">B</button>
+                        <button data-key="N" class="kb-key bg-rose-500 hover:bg-rose-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">N</button>
+                        <button data-key="M" class="kb-key bg-rose-500 hover:bg-rose-400 text-white font-bold text-base md:text-2xl py-2 px-2.5 md:py-3 md:px-5 rounded-xl shadow-md transition-all uppercase">M</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. PARENT SECURITY MODAL (Math Verification Gate) -->
+    <div id="parent-gate-modal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex justify-center items-center p-4">
+        <div class="bg-white rounded-3xl p-6 md:p-8 max-w-md w-full border-4 border-indigo-600 shadow-2xl text-center">
+            <div class="text-5xl mb-4">🛡️ สำหรับผู้ปกครอง</div>
+            <h3 class="text-xl font-bold text-slate-800 mb-2">ระบบป้องกันเด็กเผลอกดรีเซ็ต</h3>
+            <p class="text-gray-500 text-sm mb-6">กรุณาคำนวณโจทย์คณิตศาสตร์เพื่อยืนยันการล้างคะแนนสะสมทั้งหมด</p>
+            
+            <div class="bg-indigo-50 border border-indigo-200 rounded-2xl py-4 mb-6 font-bold text-2xl text-indigo-800">
+                <span id="math-question">5 + 9 = ?</span>
+            </div>
+            
+            <input type="number" id="math-answer-input" placeholder="คำตอบ" class="w-full text-center px-4 py-3 rounded-xl border-2 border-slate-300 focus:outline-none focus:border-indigo-500 text-xl font-bold mb-6">
+
+            <div class="flex gap-4">
+                <button onclick="closeParentGate()" class="flex-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 rounded-2xl shadow-md active:scale-95 transition-all">
+                    ยกเลิก
+                </button>
+                <button onclick="verifyParentAnswer()" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 rounded-2xl shadow-md active:scale-95 transition-all">
+                    ยืนยันการลบ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 6. VICTORY CELEBRATION MODAL -->
+    <div id="victory-modal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 flex justify-center items-center p-4">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full border-4 border-yellow-300 shadow-2xl text-center select-none transform transition-transform scale-100">
+            <div id="victory-modal-avatar" class="text-7xl mb-4 wiggle">🦁</div>
+            <h2 class="text-3xl font-extrabold text-indigo-700 mb-1">เก่งสุดยอดเลย!</h2>
+            <p id="victory-modal-user" class="text-xl font-bold text-indigo-500 mb-3">น้องใจดี</p>
+            <p class="text-gray-600 mb-6 font-medium">หนูจับตำแหน่งคีย์บอร์ดเก่งมาก ได้รางวัลเพียบเลยนะ!</p>
+            
+            <div class="bg-indigo-50 rounded-2xl p-4 mb-6 border border-indigo-100">
+                <p class="text-indigo-800 text-xs font-semibold uppercase tracking-wider mb-1">คะแนนที่คุณทำได้รอบนี้</p>
+                <div class="text-4xl font-extrabold text-indigo-600 mb-2">+<span id="final-score">0</span> คะแนน</div>
+                <div class="text-2xl" id="final-stars">⭐ ⭐ ⭐</div>
+            </div>
+
+            <div class="flex gap-4">
+                <button onclick="restartCurrentGame()" class="flex-1 bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3 rounded-2xl shadow-md active:scale-95 transition-all">
+                    <i class="fa-solid fa-rotate-right mr-1"></i> เล่นอีกรอบ
+                </button>
+                <button onclick="exitGame()" class="flex-1 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-2xl shadow-md active:scale-95 transition-all">
+                    <i class="fa-solid fa-home mr-1"></i> กลับหน้าแรก
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. EXIT CONFIRMATION MODAL -->
+    <div id="exit-confirm-modal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex justify-center items-center p-4">
+        <div class="bg-white rounded-3xl p-6 md:p-8 max-w-md w-full border-4 border-indigo-500 shadow-2xl text-center select-none transform transition-transform scale-100 animate-fade-in">
+            <div class="text-7xl mb-4 wiggle">🦁😢</div>
+            <h2 class="text-3xl font-extrabold text-indigo-700 mb-1">จะกลับแล้วหรอครับ?</h2>
+            <p class="text-gray-600 mb-6 font-medium">คะแนนสะสมรอบนี้ <span class="text-indigo-600 font-bold">+<span id="exit-confirm-score">0</span> คะแนน</span> จะถูกบันทึกให้นะลูก!</p>
+            
+            <div class="flex flex-col gap-3">
+                <button onclick="confirmExitNo()" class="w-full bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-3.5 rounded-2xl shadow-md active:scale-95 transition-all text-lg">
+                    🚀 เล่นต่อเลย!
+                </button>
+                <button onclick="confirmExitYes()" class="w-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 rounded-2xl shadow-sm active:scale-95 transition-all text-sm">
+                    💾 บันทึกคะแนนและออกจากเกม
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Copyright/Branding -->
+    <footer class="w-full text-center py-3 text-xs font-semibold text-slate-400 bg-white/40 border-t border-white/60">
+        <div>สร้างสรรค์เพื่อความสุขและการเรียนรู้ของวัยเยาว์ • ปลอดภัยและปราศจากโฆษณา 🧸</div>
+    </footer>
 
     <script>
-        // 🔗 เชื่อมต่อ Google Apps Script API สำเร็จแล้ว
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyAFkIBtYh5uipR9cl-j8iaBkb540bTih6XdL9UfA-tUIzVrE2SVxkjqdzOjl_g6ZWV/exec";
+        const codeMap = {
+            'KeyQ': 'Q', 'KeyW': 'W', 'KeyE': 'E', 'KeyR': 'R', 'KeyT': 'T', 'KeyY': 'Y', 'KeyU': 'U', 'KeyI': 'I', 'KeyO': 'O', 'KeyP': 'P',
+            'KeyA': 'A', 'KeyS': 'S', 'KeyD': 'D', 'KeyF': 'F', 'KeyG': 'G', 'KeyH': 'H', 'KeyJ': 'J', 'KeyK': 'K', 'KeyL': 'L',
+            'KeyZ': 'Z', 'KeyX': 'X', 'KeyC': 'C', 'KeyV': 'V', 'KeyB': 'B', 'KeyN': 'N', 'KeyM': 'M'
+        };
 
-        let playerName = "น้องใจดี";
-        let selectedAvatar = "🦁";
-        let currentMode = "";
-        let score = 0;
-        let expectedKey = "";
+        const thToEnMap = {
+            'ๆ': 'Q', 'ไ': 'W', 'ำ': 'E', 'พ': 'R', 'ะ': 'T', 'ร': 'Y', 'น': 'U', 'ย': 'I', 'บ': 'O', 'ล': 'P',
+            'ฟ': 'A', 'ห': 'S', 'ก': 'D', 'ด': 'F', 'เ': 'G', '้': 'H', '่': 'J', 'า': 'K', 'ส': 'L', 'ว': 'O', 'แ': 'C',
+            'ผ': 'Z', 'ป': 'X', 'อ': 'V', 'ิ': 'B', 'ื': 'N', 'ท': 'M', 'ม': 'M', 'ใ': 'U', 'ฝ': 'A'
+        };
+
+        // Audio Toggle States (Saved to LocalStorage with defaults = true)
+        let sfxEnabled = localStorage.getItem('sfx_enabled') !== 'false';
+        let bgmEnabled = localStorage.getItem('bgm_enabled') !== 'false';
+
+        // Cute avatars list
+        const avatarsList = ['🦁', '🐼', '🦄', '🐶', '🐱', '🐷', '🦊', '🐰', '🐯', '🐸', '🐨', '🦖'];
+        let selectedAvatar = '🦁';
         
-        let startTime;
-        let timerInterval;
-        let elapsedTime = 0;
+        // Active Profile Data
+        let activePlayer = {
+            name: '',
+            avatar: '🦁',
+            score: 0
+        };
 
-        const avatars = ["🦁", "🐰", "🐼", "🦊", "🐱", "🐶", "🐷", "🐻"];
-        const zooWords = [
-            { en: 'CAT', th: 'แมว', emoji: '🐱' },
-            { en: 'DOG', th: 'หมา', emoji: '🐶' },
-            { en: 'PIG', th: 'หมู', emoji: '🐷' },
-            { en: 'BIRD', th: 'นก', emoji: '🐦' },
-            { en: 'LION', th: 'สิงโต', emoji: '🦁' }
-        ];
-        let currentWordIndex = 0;
-        let currentLetterIndex = 0;
+        // Core Game States
+        let gameActive = false;
+        let gamePaused = false;
+        let isWordTransitioning = false; // Input protection flag during word changes
+        let gameMode = 'balloon';
+        let scoreInRound = 0;
+        let starsCount = 3;
+
+        let balloonSpawnInterval = null;
         let activeBalloons = [];
-        let balloonInterval;
+        let currentTargetLetter = '';
 
-        const keyboardRows = [
-            ['Q','W','E','R','T','Y','U','I','O','P'],
-            ['A','S','D','F','G','H','J','K','L'],
-            ['Z','X','C','V','B','N','M']
+        let currentWordIndex = 0;
+        let currentTypedCharIndex = 0;
+
+        let gateAnswer = 0;
+
+        const balloonColors = [
+            'from-red-400 to-red-500', 'from-pink-400 to-pink-500', 'from-purple-400 to-purple-500',
+            'from-blue-400 to-blue-500', 'from-cyan-400 to-cyan-500', 'from-emerald-400 to-emerald-500',
+            'from-amber-400 to-amber-500', 'from-orange-400 to-orange-500'
         ];
 
-        function initApp() {
-            const grid = document.getElementById('avatar-grid');
-            grid.innerHTML = '';
-            avatars.forEach((av, i) => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = `avatar-select-btn text-3xl p-2 rounded-xl border-2 transition-all hover:scale-110 ${i===0 ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-white'}`;
-                btn.innerText = av;
-                btn.onclick = () => selectAvatarElement(btn, av);
-                grid.appendChild(btn);
-            });
-            initKeyboard();
+        const wordsList = [
+            { en: 'CAT', th: 'แมว', emoji: '🐱' }, { en: 'DOG', th: 'สุนัข', emoji: '🐶' },
+            { en: 'COW', th: 'วัว', emoji: '🐮' }, { en: 'PIG', th: 'หมู', emoji: '🐷' },
+            { en: 'FOX', th: 'สุนัขจิ้งจอก', emoji: '🦊' }, { en: 'SUN', th: 'ดวงอาทิตย์', emoji: '🌞' },
+            { en: 'CAR', th: 'รถยนต์', emoji: '🚗' }, { en: 'BUS', th: 'รถเมล์', emoji: '🚌' },
+            { en: 'BEE', th: 'ผึ้ง', emoji: '🐝' }, { en: 'KEY', th: 'กุญแจ', emoji: '🔑' },
+            { en: 'BOX', th: 'กล่อง', emoji: '📦' }, { en: 'OWL', th: 'นกฮูก', emoji: '🦉' },
+            { en: 'HAT', th: 'หมวก', emoji: '🎩' }, { en: 'CUP', th: 'แก้วน้ำ', emoji: '🥛' },
+            { en: 'RED', th: 'สีแดง', emoji: '🍎' }, { en: 'TOY', th: 'ของเล่น', emoji: '🧸' }
+        ];
+
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
+
+        let bgmIntervalId = null;
+        let bgmStep = 0;
+        
+        const melodyNotes = [
+            261.63, 293.66, 329.63, 392.00, 440.00, 392.00, 329.63, 293.66,
+            329.63, 392.00, 440.00, 523.25, 659.25, 523.25, 440.00, 392.00,
+            440.00, 523.25, 392.00, 329.63, 293.66, 329.63, 261.63, 261.63
+        ];
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioCtx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
         }
 
-        function selectAvatarElement(btn, av) {
-            document.querySelectorAll('.avatar-select-btn').forEach(b => {
-                b.classList.remove('border-indigo-500', 'bg-indigo-50');
-                b.classList.add('border-slate-200', 'bg-white');
-            });
-            btn.classList.remove('border-slate-200', 'bg-white');
-            btn.classList.add('border-indigo-500', 'bg-indigo-50');
-            selectedAvatar = av;
+        function startBGMLoop() {
+            if (!bgmEnabled) return;
+            initAudio();
+            if (bgmIntervalId) return;
+
+            bgmStep = 0;
+            bgmIntervalId = setInterval(() => {
+                if (!bgmEnabled) return;
+                initAudio();
+                if (!audioCtx) return;
+                
+                try {
+                    const now = audioCtx.currentTime;
+                    const osc = audioCtx.createOscillator();
+                    const gainNode = audioCtx.createGain();
+                    const filter = audioCtx.createBiquadFilter();
+
+                    osc.connect(filter);
+                    filter.connect(gainNode);
+                    gainNode.connect(audioCtx.destination);
+
+                    osc.type = 'triangle';
+                    const pitch = melodyNotes[bgmStep % melodyNotes.length];
+                    osc.frequency.setValueAtTime(pitch, now);
+
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(900, now);
+
+                    gainNode.gain.setValueAtTime(0, now);
+                    gainNode.gain.linearRampToValueAtTime(0.06, now + 0.1);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+
+                    setTimeout(() => {
+                        osc.disconnect();
+                        filter.disconnect();
+                        gainNode.disconnect();
+                    }, 600);
+
+                    bgmStep++;
+                } catch (err) {
+                    console.warn("BGM play err:", err);
+                }
+            }, 600);
         }
 
-        function initKeyboard() {
-            const kbContainer = document.getElementById('keyboard-container');
-            kbContainer.innerHTML = '';
-            keyboardRows.forEach((row, index) => {
-                const rowDiv = document.createElement('div');
-                rowDiv.className = `flex justify-center gap-1 mt-1.5 ${index === 1 ? 'ml-3' : ''} ${index === 2 ? 'ml-6' : ''}`;
-                row.forEach(key => {
-                    const btn = document.createElement('button');
-                    btn.id = `btn-${key}`;
-                    btn.className = `kb-key bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xl py-2 px-3.5 rounded-lg shadow transition-all`;
-                    btn.innerText = key;
-                    btn.onclick = () => handleInput(key);
-                    rowDiv.appendChild(btn);
+        function stopBGMLoop() {
+            if (bgmIntervalId) {
+                clearInterval(bgmIntervalId);
+                bgmIntervalId = null;
+            }
+        }
+
+        function toggleBGM() {
+            bgmEnabled = !bgmEnabled;
+            localStorage.setItem('bgm_enabled', bgmEnabled);
+            updateAudioButtonsUI();
+
+            if (bgmEnabled) {
+                initAudio();
+                startBGMLoop();
+            } else {
+                stopBGMLoop();
+            }
+        }
+
+        function toggleSFX() {
+            sfxEnabled = !sfxEnabled;
+            localStorage.setItem('sfx_enabled', sfxEnabled);
+            updateAudioButtonsUI();
+            
+            if (sfxEnabled) {
+                playSound('correct');
+            }
+        }
+
+        function updateAudioButtonsUI() {
+            const bgmBtn = document.getElementById('bgm-toggle-btn');
+            const sfxBtn = document.getElementById('sfx-toggle-btn');
+            const hudBgmBtn = document.getElementById('hud-bgm-toggle-btn');
+            const hudSfxBtn = document.getElementById('hud-sfx-toggle-btn');
+
+            const bgmMarkup = bgmEnabled 
+                ? '<i class="fa-solid fa-music text-lg text-indigo-600"></i>' 
+                : '<i class="fa-solid fa-music-slash text-lg text-slate-400"></i>';
+            const hudBgmMarkup = bgmEnabled 
+                ? '<i class="fa-solid fa-music text-sm text-indigo-600"></i>' 
+                : '<i class="fa-solid fa-music-slash text-sm text-slate-400"></i>';
+
+            const sfxMarkup = sfxEnabled 
+                ? '<i class="fa-solid fa-volume-high text-lg text-emerald-600"></i>' 
+                : '<i class="fa-solid fa-volume-xmark text-lg text-slate-400"></i>';
+            const hudSfxMarkup = sfxEnabled 
+                ? '<i class="fa-solid fa-volume-high text-sm text-emerald-600"></i>' 
+                : '<i class="fa-solid fa-volume-xmark text-sm text-slate-400"></i>';
+
+            if (bgmBtn) {
+                bgmBtn.innerHTML = bgmMarkup;
+                if (bgmEnabled) bgmBtn.classList.remove('bg-rose-50'); else bgmBtn.classList.add('bg-rose-50');
+            }
+            if (hudBgmBtn) {
+                hudBgmBtn.innerHTML = hudBgmMarkup;
+                if (bgmEnabled) hudBgmBtn.classList.remove('bg-rose-50'); else hudBgmBtn.classList.add('bg-rose-50');
+            }
+
+            if (sfxBtn) {
+                sfxBtn.innerHTML = sfxMarkup;
+                if (sfxEnabled) sfxBtn.classList.remove('bg-rose-50'); else sfxBtn.classList.add('bg-rose-50');
+            }
+            if (hudSfxBtn) {
+                hudSfxBtn.innerHTML = hudSfxMarkup;
+                if (sfxEnabled) hudSfxBtn.classList.remove('bg-rose-50'); else hudSfxBtn.classList.add('bg-rose-50');
+            }
+        }
+
+        function playSound(type) {
+            if (!sfxEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+
+                if (type === 'pop') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(150, now);
+                    osc.frequency.exponentialRampToValueAtTime(800, now + 0.15);
+                    gain.gain.setValueAtTime(0.3, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                    setTimeout(() => { osc.disconnect(); gain.disconnect(); }, 200);
+                } else if (type === 'correct') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now);
+                    osc.frequency.setValueAtTime(659.25, now + 0.08);
+                    osc.frequency.setValueAtTime(783.99, now + 0.16);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                    setTimeout(() => { osc.disconnect(); gain.disconnect(); }, 400);
+                } else if (type === 'error') {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, now);
+                    osc.frequency.linearRampToValueAtTime(120, now + 0.25);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                    osc.start(now);
+                    osc.stop(now + 0.25);
+                    setTimeout(() => { osc.disconnect(); gain.disconnect(); }, 350);
+                } else if (type === 'win') {
+                    const notes = [261.63, 329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const oscSeq = audioCtx.createOscillator();
+                        const gainSeq = audioCtx.createGain();
+                        oscSeq.connect(gainSeq);
+                        gainSeq.connect(audioCtx.destination);
+                        oscSeq.type = 'sine';
+                        oscSeq.frequency.setValueAtTime(freq, now + idx * 0.06);
+                        gainSeq.gain.setValueAtTime(0.2, now + idx * 0.06);
+                        gainSeq.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.06 + 0.3);
+                        oscSeq.start(now + idx * 0.06);
+                        oscSeq.stop(now + idx * 0.06 + 0.3);
+                        setTimeout(() => { oscSeq.disconnect(); gainSeq.disconnect(); }, (idx * 0.06 + 0.4) * 1000);
+                    });
+                }
+            } catch (e) {
+                console.warn("Audio Context playSound failed:", e);
+            }
+        }
+
+        // Fullscreen Mode Actions
+        function toggleFullscreen() {
+            if (!document.fullscreenElement && !document.webkitFullscreenElement && !document.msFullscreenElement) {
+                const element = document.documentElement;
+                if (element.requestFullscreen) element.requestFullscreen();
+                else if (element.webkitRequestFullscreen) element.webkitRequestFullscreen();
+                else if (element.msRequestFullscreen) element.msRequestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                else if (document.msExitFullscreen) document.msExitFullscreen();
+            }
+        }
+
+        const updateFullscreenButtons = () => {
+            const fsBtns = document.querySelectorAll('.fs-btn');
+            const isFS = !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+            fsBtns.forEach(btn => {
+                btn.innerHTML = isFS ? '<i class="fa-solid fa-compress mr-1"></i> ย่อหน้าจอ' : '<i class="fa-solid fa-expand mr-1"></i> เต็มหน้าจอ';
+            });
+        };
+        document.addEventListener('fullscreenchange', updateFullscreenButtons);
+        document.addEventListener('webkitfullscreenchange', updateFullscreenButtons);
+
+        // APP INITIALIZATION & USER LOAD
+        window.onload = function() {
+            renderAvatarSelections();
+            loadActivePlayer();
+            updateAudioButtonsUI();
+
+            // Bind click and touch events to virtual keyboard keys
+            document.querySelectorAll('.kb-key').forEach(button => {
+                // Click handler
+                button.addEventListener('click', () => {
+                    const char = button.getAttribute('data-key');
+                    if (char) handleInput(char);
                 });
-                kbContainer.appendChild(rowDiv);
+                // Touchstart handler (Bypasses lag on mobile safari/chrome)
+                button.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    const char = button.getAttribute('data-key');
+                    if (char) handleInput(char);
+                }, { passive: false });
+            });
+
+            // Bind hardware keydown listener
+            window.addEventListener('keydown', (e) => {
+                if (!gameActive || gamePaused || isWordTransitioning) return;
+
+                let pressedChar = '';
+                // 1. Check physical hardware code
+                if (codeMap[e.code]) {
+                    pressedChar = codeMap[e.code];
+                } else {
+                    // 2. Check literal char fallback or Thai fallback map
+                    const literalChar = e.key.toUpperCase();
+                    if (literalChar >= 'A' && literalChar <= 'Z') {
+                        pressedChar = literalChar;
+                    } else if (thToEnMap[e.key]) {
+                        pressedChar = thToEnMap[e.key];
+                    }
+                }
+
+                if (pressedChar) {
+                    handleInput(pressedChar);
+                }
+            });
+        };
+
+        // Populate the avatar selection grid dynamically
+        function renderAvatarSelections() {
+            const grid = document.getElementById('avatar-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+            avatarsList.forEach(emoji => {
+                const isSelected = emoji === selectedAvatar;
+                const activeBorder = isSelected 
+                    ? 'border-indigo-600 bg-indigo-200 animate-pulse scale-105' 
+                    : 'border-transparent bg-white hover:bg-indigo-50';
+                
+                grid.innerHTML += `
+                    <button type="button" onclick="selectAvatar('${emoji}')" id="avatar-${emoji}" class="avatar-card text-3xl py-2 px-1 rounded-2xl border-4 ${activeBorder} shadow-sm active:scale-90 transition-all text-center flex items-center justify-center">
+                        ${emoji}
+                    </button>
+                `;
             });
         }
 
-        function showScreen(id) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
+        function selectAvatar(emoji) {
+            selectedAvatar = emoji;
+            renderAvatarSelections();
+            playSound('pop');
         }
 
+        // Profile Controller
         function saveProfileAndContinue() {
-            const input = document.getElementById('player-name-input').value.trim();
-            if(!input) {
-                alert("กรุณากรอกชื่อเล่นก่อนเข้าเล่นนะลูก!");
+            const inputName = document.getElementById('player-name-input').value.trim();
+            if (!inputName) {
+                playSound('error');
+                const nameInput = document.getElementById('player-name-input');
+                nameInput.classList.add('border-rose-400', 'animate-bounce');
+                setTimeout(() => nameInput.classList.remove('border-rose-400', 'animate-bounce'), 800);
                 return;
             }
-            playerName = input;
-            document.getElementById('menu-user-name').innerText = playerName;
-            document.getElementById('menu-user-avatar').innerText = selectedAvatar;
-            showScreen('main-menu');
+            activePlayer = {
+                name: inputName,
+                avatar: selectedAvatar,
+                score: 0
+            };
+            
+            // Sync with DB
+            syncPlayerSessionToDatabase(activePlayer, 0);
+            
+            // Warm-up Audio and start background music loops
+            initAudio();
+            startBGMLoop();
+            
+            showMainMenu();
         }
 
-        function startGame(mode) {
-            currentMode = mode;
-            score = 0;
-            updateScoreDisplay();
-            showScreen('game-screen');
-            
-            document.getElementById('balloon-container').innerHTML = '';
-            clearInterval(balloonInterval);
-            clearInterval(timerInterval);
-
-            if(mode === 'words') {
-                document.getElementById('game-mode-title').innerText = "🐱 สวนสัตว์คำศัพท์";
-                document.getElementById('balloon-container').classList.add('hidden');
-                document.getElementById('word-container').classList.remove('hidden');
-                document.getElementById('timerContainer').classList.remove('hidden');
-                currentWordIndex = 0;
-                startTimer();
-                loadWord();
+        function loadActivePlayer() {
+            const lastPlayer = localStorage.getItem('typing_game_active_user');
+            if (lastPlayer) {
+                activePlayer = JSON.parse(lastPlayer);
+                const list = getGlobalScores();
+                const match = list.find(s => s.name.toLowerCase() === activePlayer.name.toLowerCase());
+                if (match) {
+                    activePlayer.score = match.score;
+                }
+                showMainMenu();
+                
+                document.body.addEventListener('click', () => {
+                    initAudio();
+                    startBGMLoop();
+                }, { once: true });
             } else {
-                document.getElementById('game-mode-title').innerText = "🎈 โหมดจิ้มลูกโป่ง";
-                document.getElementById('word-container').classList.add('hidden');
-                document.getElementById('balloon-container').classList.remove('hidden');
-                document.getElementById('timerContainer').classList.add('hidden');
-                startBalloonMode();
+                document.getElementById('profile-screen').classList.remove('hidden');
+                document.getElementById('main-menu').classList.add('hidden');
+                document.getElementById('leaderboard-screen').classList.add('hidden');
             }
         }
 
-        function startTimer() {
-            elapsedTime = 0;
-            startTime = Date.now();
+        function showMainMenu() {
+            document.getElementById('profile-screen').classList.add('hidden');
+            document.getElementById('leaderboard-screen').classList.add('hidden');
+            document.getElementById('main-menu').classList.remove('hidden');
+            document.getElementById('top-global-toolbar').classList.remove('hidden'); // Show global toolbar in menu
+            
+            document.getElementById('menu-user-avatar').innerText = activePlayer.avatar;
+            document.getElementById('menu-user-name').innerText = activePlayer.name;
+            document.getElementById('menu-user-score').innerText = `🏆 ${activePlayer.score}`;
+        }
+
+        function resetProfile() {
+            stopBGMLoop();
+            localStorage.removeItem('typing_game_active_user');
+            document.getElementById('player-name-input').value = '';
+            document.getElementById('profile-screen').classList.remove('hidden');
+            document.getElementById('main-menu').classList.add('hidden');
+            document.getElementById('leaderboard-screen').classList.add('hidden');
+        }
+
+        // Leaderboards Engine
+        function getGlobalScores() {
+            const saved = localStorage.getItem('typing_game_leaderboard');
+            if (saved) {
+                try {
+                    return JSON.parse(saved);
+                } catch (e) {
+                    return [];
+                }
+            }
+            return [];
+        }
+
+        // บันทึกและสะสมคะแนนอย่างถูกต้องไร้บั๊ก
+        function syncPlayerSessionToDatabase(playerObj, addedScore) {
+            const scores = getGlobalScores();
+            const existIdx = scores.findIndex(s => s.name.toLowerCase() === playerObj.name.toLowerCase());
+            
+            let finalAccumulativeScore = addedScore;
+
+            if (existIdx !== -1) {
+                // บวกคะแนนเพิ่มจากคะแนนสะสมดั้งเดิมที่มีอยู่ในฐานข้อมูลจริงของเครื่อง
+                scores[existIdx].score += addedScore;
+                scores[existIdx].avatar = playerObj.avatar; // อัปเดต Avatar เผื่อเด็กเปลี่ยนตัว
+                finalAccumulativeScore = scores[existIdx].score;
+            } else {
+                // ผู้เล่นใหม่ลงทะเบียนครั้งแรก
+                scores.push({
+                    name: playerObj.name,
+                    avatar: playerObj.avatar,
+                    score: addedScore
+                });
+            }
+
+            // บันทึกสถานะผู้เล่นปัจจุบันกลับเข้าไปใหม่พร้อมยอดคะแนนรวมที่อัปเดตแล้ว
+            playerObj.score = finalAccumulativeScore;
+            localStorage.setItem('typing_game_active_user', JSON.stringify(playerObj));
+
+            // จัดเรียงคะแนนและเซฟกระดานคะแนนรวม
+            scores.sort((a, b) => b.score - a.score);
+            localStorage.setItem('typing_game_leaderboard', JSON.stringify(scores));
+            
+            // อัปเดตค่าในออบเจกต์ที่ใช้งานอยู่ปัจจุบันให้ตรงกับผลลัพธ์
+            activePlayer = playerObj;
+        }
+
+        function openLeaderboardScreen() {
+            document.getElementById('main-menu').classList.add('hidden');
+            document.getElementById('leaderboard-screen').classList.remove('hidden');
+            renderDetailedLeaderboard();
+        }
+
+        function closeLeaderboardScreen() {
+            document.getElementById('leaderboard-screen').classList.add('hidden');
+            document.getElementById('main-menu').classList.remove('hidden');
+            loadActivePlayer();
+        }
+
+        function renderDetailedLeaderboard() {
+            const scores = getGlobalScores();
+
+            const p1Name = document.getElementById('podium-1-name');
+            const p1Avatar = document.getElementById('podium-1-avatar');
+            const p1Score = document.getElementById('podium-1-score');
+
+            const p2Name = document.getElementById('podium-2-name');
+            const p2Avatar = document.getElementById('podium-2-avatar');
+            const p2Score = document.getElementById('podium-2-score');
+
+            const p3Name = document.getElementById('podium-3-name');
+            const p3Avatar = document.getElementById('podium-3-avatar');
+            const p3Score = document.getElementById('podium-3-score');
+
+            p1Name.innerText = 'ไม่มี'; p1Avatar.innerText = '🥇'; p1Score.innerText = '0 คะแนน';
+            p2Name.innerText = 'ไม่มี'; p2Avatar.innerText = '🥈'; p2Score.innerText = '0 คะแนน';
+            p3Name.innerText = 'ไม่มี'; p3Avatar.innerText = '🥉'; p3Score.innerText = '0 คะแนน';
+
+            if (scores[0]) {
+                p1Name.innerText = scores[0].name;
+                p1Avatar.innerText = scores[0].avatar;
+                p1Score.innerText = `${scores[0].score} คะแนน`;
+            }
+            if (scores[1]) {
+                p2Name.innerText = scores[1].name;
+                p2Avatar.innerText = scores[1].avatar;
+                p2Score.innerText = `${scores[1].score} คะแนน`;
+            }
+            if (scores[2]) {
+                p3Name.innerText = scores[2].name;
+                p3Avatar.innerText = scores[2].avatar;
+                p3Score.innerText = `${scores[2].score} คะแนน`;
+            }
+
+            const listContainer = document.getElementById('leaderboard-full-list');
+            listContainer.innerHTML = '';
+
+            if (scores.length === 0) {
+                listContainer.innerHTML = `<p class="text-slate-400 text-center py-4">ยังไม่มีฮีโร่มาสะสมดาวเลยลูก มาเล่นคนแรกกัน!</p>`;
+                return;
+            }
+
+            scores.forEach((player, index) => {
+                let tierBadge = '✨ น้องหัดพิมพ์';
+                let tierClass = 'bg-slate-100 text-slate-600 border border-slate-200';
+                
+                if (player.score >= 500) {
+                    tierBadge = '👑 มหาเทพพิมพ์เร็ว';
+                    tierClass = 'bg-amber-100 text-amber-700 border border-amber-300 font-extrabold animate-pulse';
+                } else if (player.score >= 300) {
+                    tierBadge = '🚀 สุดยอดนินจาพิมพ์';
+                    tierClass = 'bg-purple-100 text-purple-700 border border-purple-200';
+                } else if (player.score >= 100) {
+                    tierBadge = '⭐️ มือปราบคีย์บอร์ด';
+                    tierClass = 'bg-teal-100 text-teal-700 border border-teal-200';
+                }
+
+                const rankDisplay = index + 1;
+                listContainer.innerHTML += `
+                    <div class="flex flex-wrap items-center justify-between bg-indigo-50/50 hover:bg-indigo-100 p-3 rounded-2xl border border-indigo-100 transition-all">
+                        <div class="flex items-center gap-3">
+                            <span class="w-6 font-bold text-slate-500 text-center text-sm">#${rankDisplay}</span>
+                            <span class="text-3xl select-none">${player.avatar}</span>
+                            <div class="text-left">
+                                <p class="font-extrabold text-slate-800 text-base leading-tight">${player.name}</p>
+                                <span class="text-[10px] px-2 py-0.5 rounded-full inline-block mt-0.5 ${tierClass}">${tierBadge}</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="font-black text-indigo-600 text-lg">${player.score}</span>
+                            <span class="text-xs text-slate-400 font-bold block">คะแนนสะสม</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Parent math security lock
+        function triggerParentResetGate() {
+            const num1 = Math.floor(Math.random() * 8) + 3;
+            const num2 = Math.floor(Math.random() * 8) + 2;
+            gateAnswer = num1 + num2;
+
+            document.getElementById('math-question').innerText = `${num1} + ${num2} = ?`;
+            document.getElementById('math-answer-input').value = '';
+            document.getElementById('parent-gate-modal').classList.remove('hidden');
+        }
+
+        function closeParentGate() {
+            document.getElementById('parent-gate-modal').classList.add('hidden');
+        }
+
+        function verifyParentAnswer() {
+            const userInput = parseInt(document.getElementById('math-answer-input').value.trim());
+            
+            if (userInput === gateAnswer) {
+                localStorage.removeItem('typing_game_leaderboard');
+                localStorage.removeItem('typing_game_active_user');
+                
+                playSound('pop');
+                closeParentGate();
+                resetProfile();
+            } else {
+                playSound('error');
+                const pBox = document.querySelector('#parent-gate-modal div');
+                pBox.classList.add('border-rose-500', 'animate-bounce');
+                setTimeout(() => pBox.classList.remove('border-rose-500', 'animate-bounce'), 600);
+            }
+        }
+
+        // Gameplay setup
+        function startGame(mode) {
+            initAudio();
+            startBGMLoop(); // Ensure BGM is running
+            updateAudioButtonsUI(); // Sync icon states to HUD
+            
+            gameActive = true;
+            gamePaused = false;
+            isWordTransitioning = false; // Reset input transition lock
+            gameMode = mode;
+            scoreInRound = 0;
+            starsCount = 3;
+
+            // Hide absolute global toolbar to prevent image_662326.png overlay issue
+            document.getElementById('top-global-toolbar').classList.add('hidden');
+
+            document.getElementById('hud-user-avatar').innerText = activePlayer.avatar;
+            document.getElementById('hud-user-name').innerText = activePlayer.name;
+
+            document.getElementById('main-menu').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('victory-modal').classList.add('hidden');
+            
+            updateHUD();
+
+            if (mode === 'balloon') {
+                document.getElementById('game-mode-title').innerHTML = '🎈 โหมดจิ้มลูกโป่งอักษร';
+                document.getElementById('balloon-container').classList.remove('hidden');
+                document.getElementById('word-container').classList.add('hidden');
+                
+                const container = document.getElementById('balloon-container');
+                container.innerHTML = '';
+                activeBalloons = [];
+                currentTargetLetter = '';
+                
+                spawnBalloon();
+                if (balloonSpawnInterval) clearInterval(balloonSpawnInterval);
+                balloonSpawnInterval = setInterval(spawnBalloon, 3500);
+            } else {
+                document.getElementById('game-mode-title').innerHTML = '🐱 โหมดสวนสัตว์คำศัพท์';
+                document.getElementById('balloon-container').classList.add('hidden');
+                document.getElementById('word-container').classList.remove('hidden');
+                
+                wordsList.sort(() => Math.random() - 0.5);
+                currentWordIndex = 0;
+                loadWord();
+            }
+        }
+
+        function exitGame() {
+            gameActive = false;
+            isWordTransitioning = false;
+            if (balloonSpawnInterval) clearInterval(balloonSpawnInterval);
+            
+            const container = document.getElementById('balloon-container');
+            container.innerHTML = '';
+            activeBalloons = [];
+            currentTargetLetter = '';
+
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('victory-modal').classList.add('hidden');
+            
+            showMainMenu();
+            document.querySelectorAll('.kb-key').forEach(k => k.classList.remove('active-key-glow'));
+        }
+
+        function restartCurrentGame() {
+            startGame(gameMode);
+        }
+
+        // Custom Exit Confirmation mechanics
+        function confirmExit() {
+            if (!gameActive) {
+                exitGame();
+                return;
+            }
+
+            // Pause spawning and freeze existing balloons
+            gamePaused = true;
+            if (balloonSpawnInterval) clearInterval(balloonSpawnInterval);
+            document.getElementById('balloon-container').classList.add('paused-animations');
+
+            // Set current round score onto modal text
+            document.getElementById('exit-confirm-score').innerText = scoreInRound;
+            
+            // Show custom exit confirm modal
+            document.getElementById('exit-confirm-modal').classList.remove('hidden');
+        }
+
+        function confirmExitYes() {
+            // Early Exit Auto-Save: save accumulated round score to player profile before closing
+            if (scoreInRound > 0) {
+                syncPlayerSessionToDatabase(activePlayer, scoreInRound);
+            }
+            
+            // Hide confirmation modal and reset pause states
+            document.getElementById('exit-confirm-modal').classList.add('hidden');
+            document.getElementById('balloon-container').classList.remove('paused-animations');
+            gamePaused = false;
+            
+            exitGame();
+        }
+
+        function confirmExitNo() {
+            // Dismiss confirmation modal and unfreeze balloons
+            document.getElementById('exit-confirm-modal').classList.add('hidden');
+            document.getElementById('balloon-container').classList.remove('paused-animations');
+            gamePaused = false;
+
+            // Re-enable spawning if in balloon mode
+            if (gameMode === 'balloon') {
+                if (balloonSpawnInterval) clearInterval(balloonSpawnInterval);
+                balloonSpawnInterval = setInterval(spawnBalloon, 3500);
+            }
+        }
+
+        function updateHUD() {
+            document.getElementById('score-display').innerText = scoreInRound;
+            let starsStr = '';
+            for (let i = 0; i < 3; i++) {
+                starsStr += i < starsCount ? '⭐ ' : '🤍 ';
+            }
+            document.getElementById('stars-display').innerText = starsStr;
+        }
+
+        // Spawn Balloons
+        function spawnBalloon() {
+            if (!gameActive || gameMode !== 'balloon') return;
+
+            const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const randomChar = alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+            const randomColor = balloonColors[Math.floor(Math.random() * balloonColors.length)];
+            const id = 'balloon_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+            const xPos = Math.floor(Math.random() * 75) + 10;
+            
+            const bNode = document.createElement('div');
+            bNode.id = id;
+            bNode.className = `absolute cursor-pointer transition-all duration-300 balloon-animation select-none z-10`;
+            bNode.style.left = `${xPos}%`;
+            bNode.setAttribute('data-char', randomChar);
+
+            bNode.innerHTML = `
+                <div class="flex flex-col items-center">
+                    <div class="w-20 h-24 md:w-24 md:h-28 bg-gradient-to-b ${randomColor} rounded-full shadow-lg border-2 border-white/60 flex items-center justify-center relative transform transition-transform hover:scale-105">
+                        <span class="text-white text-3xl md:text-4xl font-black uppercase drop-shadow-md select-none">${randomChar}</span>
+                        <div class="absolute top-2 left-4 w-4 h-6 bg-white/40 rounded-full"></div>
+                    </div>
+                    <div class="w-3 h-3 bg-indigo-300/60 transform rotate-45 -mt-1 rounded-sm"></div>
+                    <div class="w-1 h-12 bg-slate-400/40 rounded-full mt-0.5"></div>
+                </div>
+            `;
+
+            const container = document.getElementById('balloon-container');
+            container.appendChild(bNode);
+
+            const balloonObj = { id: id, char: randomChar, node: bNode };
+            activeBalloons.push(balloonObj);
+
+            if (!currentTargetLetter) {
+                updateTargetPrompter(randomChar);
+            }
+
+            bNode.addEventListener('animationend', () => {
+                if (document.getElementById(id)) {
+                    document.getElementById(id).remove();
+                }
+                
+                const idx = activeBalloons.findIndex(b => b.id === id);
+                if (idx !== -1) {
+                    activeBalloons.splice(idx, 1);
+                    if (starsCount > 0) {
+                        starsCount--;
+                        playSound('error');
+                        updateHUD();
+                    }
+                    
+                    if (starsCount <= 0) {
+                        endGamePlay();
+                        return;
+                    }
+                }
+                reselectCurrentTargetLetter();
+            });
+        }
+
+        function reselectCurrentTargetLetter() {
+            if (activeBalloons.length > 0) {
+                updateTargetPrompter(activeBalloons[0].char);
+            } else {
+                updateTargetPrompter('');
+            }
+        }
+
+        // Word Mode
+        function loadWord() {
+            if (currentWordIndex >= wordsList.length) {
+                playSound('win');
+                endGamePlay();
+                return;
+            }
+
+            isWordTransitioning = false; // Unlock input for new word
+            const currentItem = wordsList[currentWordIndex];
+            currentTypedCharIndex = 0;
+
+            document.getElementById('word-emoji').innerText = currentItem.emoji;
+            document.getElementById('thai-translation').innerText = currentItem.th;
+
+            const lettersDiv = document.getElementById('word-letters');
+            lettersDiv.innerHTML = '';
+            
+            for (let i = 0; i < currentItem.en.length; i++) {
+                const letter = currentItem.en.charAt(i);
+                const block = document.createElement('span');
+                block.id = `word-char-${i}`;
+                block.className = `w-14 h-16 md:w-16 md:h-20 flex items-center justify-center bg-slate-100 rounded-2xl shadow-inner border-2 border-slate-200 text-3xl md:text-4xl font-extrabold uppercase transition-all duration-300`;
+                block.innerText = letter;
+                lettersDiv.appendChild(block);
+            }
+
+            highlightWordCharacter();
+        }
+
+        function highlightWordCharacter() {
+            if (currentWordIndex >= wordsList.length) return;
+            const currentItem = wordsList[currentWordIndex];
+            if (!currentItem) return;
+
+            for (let i = 0; i < currentItem.en.length; i++) {
+                const el = document.getElementById(`word-char-${i}`);
+                if (el) {
+                    if (i < currentTypedCharIndex) {
+                        el.className = `w-14 h-16 md:w-16 md:h-20 flex items-center justify-center bg-emerald-500 text-white rounded-2xl shadow-md border-2 border-emerald-300 text-3xl md:text-4xl font-extrabold uppercase`;
+                    } else if (i === currentTypedCharIndex) {
+                        el.className = `w-14 h-16 md:w-16 md:h-20 flex items-center justify-center bg-white text-indigo-700 rounded-2xl shadow-lg border-4 border-indigo-500 text-3xl md:text-4xl font-extrabold uppercase animate-pulse`;
+                    } else {
+                        el.className = `w-14 h-16 md:w-16 md:h-20 flex items-center justify-center bg-slate-100 text-slate-400 rounded-2xl shadow-inner border-2 border-slate-200 text-3xl md:text-4xl font-extrabold uppercase`;
+                    }
+                }
+            }
+
+            const targetChar = currentItem.en.charAt(currentTypedCharIndex);
+            updateTargetPrompter(targetChar);
+        }
+
+        function updateTargetPrompter(char) {
+            currentTargetLetter = char;
+            const prompter = document.getElementById('target-prompter');
+            if (char) {
+                prompter.innerText = char;
+                prompter.parentElement.classList.remove('opacity-0');
+            } else {
+                prompter.innerText = '';
+                prompter.parentElement.classList.add('opacity-0');
+            }
+
+            document.querySelectorAll('.kb-key').forEach(k => k.classList.remove('active-key-glow'));
+
+            if (char) {
+                const matchingKey = document.querySelector(`.kb-key[data-key="${char}"]`);
+                if (matchingKey) {
+                    matchingKey.classList.add('active-key-glow');
+                }
+            }
+        }
+
+        // Keyboard core controller
+        function handleInput(pressedChar) {
+            // *** FIX 3: Prevent inputs during pause or transition delays ***
+            if (!gameActive || gamePaused || isWordTransitioning) return;
+
+            if (gameMode === 'balloon') {
+                const matchedIdx = activeBalloons.findIndex(b => b.char === pressedChar);
+                
+                if (matchedIdx !== -1) {
+                    const balloon = activeBalloons[matchedIdx];
+                    playSound('pop');
+                    balloon.node.classList.add('popped');
+                    
+                    scoreInRound += 10;
+                    updateHUD();
+
+                    setTimeout(() => {
+                        if (balloon.node) balloon.node.remove();
+                    }, 200);
+
+                    activeBalloons.splice(matchedIdx, 1);
+                    reselectCurrentTargetLetter();
+
+                    if (scoreInRound > 0 && scoreInRound % 100 === 0 && starsCount < 3) {
+                        starsCount++;
+                        updateHUD();
+                    }
+
+                    if (scoreInRound >= 200) {
+                        playSound('win');
+                        endGamePlay();
+                    }
+                } else {
+                    playSound('error');
+                    flashKeyboardError(pressedChar);
+                }
+            } else {
+                if (currentWordIndex >= wordsList.length) return;
+                const currentItem = wordsList[currentWordIndex];
+                if (!currentItem) return;
+
+                const expectedChar = currentItem.en.charAt(currentTypedCharIndex);
+
+                if (pressedChar === expectedChar) {
+                    playSound('correct');
+                    currentTypedCharIndex++;
+
+                    if (currentTypedCharIndex >= currentItem.en.length) {
+                        scoreInRound += 30;
+                        updateHUD();
+                        isWordTransitioning = true; // Lock key inputs during transition
+
+                        const currentIdx = currentWordIndex;
+                        const el = document.getElementById(`word-char-${currentItem.en.length - 1}`);
+                        if (el) {
+                            el.className = `w-14 h-16 md:w-16 md:h-20 flex items-center justify-center bg-emerald-500 text-white rounded-2xl shadow-md border-2 border-emerald-300 text-3xl md:text-4xl font-extrabold uppercase`;
+                        }
+
+                        const emojiContainer = document.getElementById('word-emoji');
+                        emojiContainer.classList.add('scale-125');
+                        setTimeout(() => emojiContainer.classList.remove('scale-125'), 350);
+
+                        setTimeout(() => {
+                            if (gameActive && gameMode === 'words' && currentWordIndex === currentIdx) {
+                                currentWordIndex++;
+                                loadWord(); // This will release the key input lock (sets isWordTransitioning = false)
+                            }
+                        }, 800);
+                    } else {
+                        highlightWordCharacter();
+                    }
+                } else {
+                    playSound('error');
+                    flashKeyboardError(pressedChar);
+                }
+            }
+        }
+
+        function flashKeyboardError(char) {
+            const keyNode = document.querySelector(`.kb-key[data-key="${char}"]`);
+            if (keyNode) {
+                keyNode.classList.add('bg-red-600');
+                keyNode.classList.remove('bg-sky-500', 'bg-teal-500', 'bg-rose-500');
+                setTimeout(() => {
+                    keyNode.classList.remove('bg-red-600');
+                    const keyVal = keyNode.getAttribute('data-key');
+                    if ("QWERTYUIOP".includes(keyVal)) keyNode.classList.add('bg-sky-500');
+                    else if ("ASDFGHJKL".includes(keyVal)) keyNode.classList.add('bg-teal-500');
+                    else if ("ZXCVBNM".includes(keyVal)) keyNode.classList.add('bg-rose-500');
+                }, 150);
+            }
+        }
+
+        // Complete Stage and save scores
+        function endGamePlay() {
+            gameActive = false;
+            isWordTransitioning = false;
+            if (balloonSpawnInterval) clearInterval(balloonSpawnInterval);
+            
+            // Sync & Accumulate scores
+            syncPlayerSessionToDatabase(activePlayer, scoreInRound);
+
+            // Display overlay
+            document.getElementById('final-score').innerText = scoreInRound;
+            document.getElementById('victory-modal-avatar').innerText = activePlayer.avatar;
+            document.getElementById('victory-modal-user').innerText = activePlayer.name;
+
+            let starsStr = '';
+            for (let i = 0; i < 3; i++) {
+                starsStr += i < starsCount ? '⭐ ' : '🤍 ';
+            }
+            document.getElementById('final-stars').innerText = starsStr;
+
+            document.querySelectorAll('.kb-key').forEach(k => k.classList.remove('active-key-glow'));
+            document.getElementById('victory-modal').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
